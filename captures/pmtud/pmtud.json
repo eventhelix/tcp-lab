@@ -1,0 +1,76 @@
+{
+  "scenario": "pmtud",
+  "summary": "The router's outgoing MTU is 1400; its ICMP reaches the sender.",
+  "recorded_utc": "2026-12-24T15:37:40Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1400
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [],
+  "check": {
+    "oversized segments": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "ICMP Fragmentation Needed": [
+      12,
+      19,
+      20,
+      21
+    ],
+    "ICMP source": "192.0.2.1",
+    "ICMP next-hop MTU": 1400,
+    "first smaller segment": "frame 13, 1348 bytes",
+    "first oversized to first smaller (ms)": 43.796,
+    "first ICMP to first smaller (ms)": 0.065,
+    "largest packet at the receiver": 1400
+  },
+  "kernel_counters": {
+    "sender": {
+      "Icmp.InMsgs": 4,
+      "Icmp.InDestUnreachs": 4,
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 8,
+      "Tcp.OutSegs": 10,
+      "Tcp.RetransSegs": 6,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 3,
+      "TcpExt.TCPHPAcks": 1,
+      "TcpExt.TCPSlowStartRetrans": 6,
+      "TcpExt.TCPOrigDataSent": 6,
+      "TcpExt.TCPDelivered": 9
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 12,
+      "Tcp.OutSegs": 8,
+      "TcpExt.TCPHPHits": 2,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPHPAcks": 1,
+      "TcpExt.TCPRcvCoalesce": 2,
+      "TcpExt.TCPOrigDataSent": 3,
+      "TcpExt.TCPDelivered": 3
+    }
+  },
+  "frames": {
+    "sender": 28,
+    "receiver": 20
+  }
+}

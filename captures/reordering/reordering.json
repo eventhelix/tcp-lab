@@ -1,0 +1,85 @@
+{
+  "scenario": "reordering",
+  "summary": "Data segment 12 of 20 is held 8 ms longer than its neighbors. Nothing is dropped.",
+  "recorded_utc": "2026-12-24T15:37:39Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [
+    {
+      "epoch": 1798126658.3070235,
+      "action": "delay",
+      "extra_seconds": 0.008,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 15929,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 12,
+      "resend": false
+    }
+  ],
+  "check": {
+    "late segment": "seq 15929, sent in sender frame 16",
+    "arrived late in receiver frame": 38,
+    "segments that overtook it": 6,
+    "duplicate ACKs before the resend": [
+      35,
+      36,
+      37
+    ],
+    "needless resend": "sender frame 38, receiver frame 45",
+    "D-SACK": "sender frame 47, block (15929, 17377)",
+    "handshake RTT (ms)": 43.932
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 23,
+      "Tcp.OutSegs": 23,
+      "Tcp.RetransSegs": 1,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 20,
+      "TcpExt.TCPSackRecovery": 1,
+      "TcpExt.TCPTSReorder": 1,
+      "TcpExt.TCPPartialUndo": 1,
+      "TcpExt.TCPFastRetrans": 1,
+      "TcpExt.TCPSackShifted": 2,
+      "TcpExt.TCPSackMerged": 3,
+      "TcpExt.TCPSackShiftFallback": 1,
+      "TcpExt.TCPOrigDataSent": 20,
+      "TcpExt.TCPDelivered": 21
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 24,
+      "Tcp.OutSegs": 23,
+      "TcpExt.DelayedACKLost": 1,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPDSACKOldSent": 1,
+      "TcpExt.TCPOFOQueue": 6,
+      "TcpExt.TCPOrigDataSent": 1,
+      "TcpExt.TCPDelivered": 1
+    }
+  },
+  "frames": {
+    "sender": 47,
+    "receiver": 47
+  }
+}

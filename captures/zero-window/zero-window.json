@@ -1,0 +1,75 @@
+{
+  "scenario": "zero-window",
+  "summary": "The receiving application stops reading for 4 seconds. Nothing is dropped or delayed.",
+  "recorded_utc": "2026-12-24T15:37:30Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [],
+  "check": {
+    "zero window": "frame 29",
+    "probes": [
+      30,
+      32,
+      34
+    ],
+    "probe bytes": [
+      0
+    ],
+    "probe seq": [
+      26064
+    ],
+    "next new seq": 26065,
+    "gaps before each probe (ms)": [
+      283.1,
+      576.0,
+      1088.3
+    ],
+    "window opens": "frame 36, 18824 bytes",
+    "stalled (ms)": 3919.8
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 23,
+      "Tcp.OutSegs": 36,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 21,
+      "TcpExt.TCPOrigDataSent": 30,
+      "TcpExt.TCPWinProbe": 3,
+      "TcpExt.TCPDelivered": 31
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 36,
+      "Tcp.OutSegs": 23,
+      "TcpExt.DelayedACKs": 1,
+      "TcpExt.TCPHPHits": 6,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPFromZeroWindowAdv": 1,
+      "TcpExt.TCPToZeroWindowAdv": 1,
+      "TcpExt.TCPOrigDataSent": 1,
+      "TcpExt.TCPDelivered": 1
+    }
+  },
+  "frames": {
+    "sender": 59,
+    "receiver": 59
+  }
+}

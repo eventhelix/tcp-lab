@@ -1,0 +1,179 @@
+{
+  "scenario": "pmtud-probing",
+  "summary": "The router's outgoing MTU is 1400, its ICMP is dropped, and the sender has tcp_mtu_probing=1.",
+  "recorded_utc": "2026-12-24T15:37:30Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1400
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "1",
+    "net.ipv4.ip_no_pmtu_disc": "0",
+    "net.ipv4.tcp_base_mss": "1024",
+    "net.ipv4.tcp_retries1": "3"
+  },
+  "faults": [
+    {
+      "epoch": 1798126645.7024302,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126645.703462,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126645.704665,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126645.7058184,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126645.7875488,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126646.0359747,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126646.5477269,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798126647.5407307,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": false,
+      "protocol": 1,
+      "seq": 0,
+      "payload": 0,
+      "length": 576,
+      "data_index": 0,
+      "resend": false
+    }
+  ],
+  "check": {
+    "large segments sent": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "first smaller segment": "frame 16, 1024 bytes",
+    "first large to first smaller (ms)": 3821.2,
+    "segment sizes used": [
+      18,
+      424,
+      1024,
+      1448
+    ],
+    "ICMP messages blocked": 8,
+    "kernel timeouts": 4
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 13,
+      "Tcp.OutSegs": 10,
+      "Tcp.RetransSegs": 12,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 5,
+      "TcpExt.TCPHPAcks": 4,
+      "TcpExt.TCPLostRetransmit": 3,
+      "TcpExt.TCPSlowStartRetrans": 7,
+      "TcpExt.TCPTimeouts": 4,
+      "TcpExt.TCPLossProbes": 1,
+      "TcpExt.TCPOrigDataSent": 6,
+      "TcpExt.TCPDelivered": 11,
+      "TcpExt.TcpTimeoutRehash": 4
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 14,
+      "Tcp.OutSegs": 13,
+      "TcpExt.DelayedACKs": 1,
+      "TcpExt.TCPHPHits": 2,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPHPAcks": 1,
+      "TcpExt.TCPOrigDataSent": 3,
+      "TcpExt.TCPDelivered": 3
+    }
+  },
+  "frames": {
+    "sender": 35,
+    "receiver": 27
+  }
+}

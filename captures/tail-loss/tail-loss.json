@@ -1,0 +1,75 @@
+{
+  "scenario": "tail-loss",
+  "summary": "The last of 10 data segments is dropped once.",
+  "recorded_utc": "2026-12-24T15:37:37Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [
+    {
+      "epoch": 1798126656.5607004,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 13033,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 10,
+      "resend": false
+    }
+  ],
+  "check": {
+    "lost segment": "seq 13033, sent in frame 13, never arrived",
+    "last ACK before the silence": "frame 22",
+    "duplicate ACKs before the resend": 0,
+    "tail loss probe": "frame 23",
+    "silence before the probe (ms)": 252.074,
+    "original to resend (ms)": 303.927,
+    "handshake RTT (ms)": 44.103
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 13,
+      "Tcp.OutSegs": 15,
+      "Tcp.RetransSegs": 1,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 6,
+      "TcpExt.TCPHPAcks": 4,
+      "TcpExt.TCPLossProbes": 1,
+      "TcpExt.TCPLossProbeRecovery": 1,
+      "TcpExt.TCPOrigDataSent": 11,
+      "TcpExt.TCPDelivered": 12
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 15,
+      "Tcp.OutSegs": 13,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPHPAcks": 1,
+      "TcpExt.TCPOrigDataSent": 2,
+      "TcpExt.TCPDelivered": 2
+    }
+  },
+  "frames": {
+    "sender": 29,
+    "receiver": 28
+  }
+}
