@@ -59,6 +59,15 @@ SYSCTLS = {
 }
 
 
+# The congestion control scenarios use a long path: 100 ms each way. The buffers are
+# larger than the Linux defaults, so that only the congestion window limits the sender.
+LONG_PATH_DELAY = 0.100
+LARGE_BUFFERS = {
+    "net.ipv4.tcp_rmem": "4096 1048576 6291456",
+    "net.ipv4.tcp_wmem": "4096 1048576 6291456",
+}
+
+
 class CheckFailed(Exception):
     """The capture does not show what the scenario promises."""
 
@@ -496,6 +505,70 @@ class StateLog(threading.Thread):
                               for at, end, _, line in self.rows)
 
 
+# --- The sender's TCP_INFO ----------------------------------------------------
+
+
+class InfoLog(threading.Thread):
+    """Reads the sending socket's TCP_INFO about once a millisecond.
+
+    The congestion window (cwnd) and the slow start threshold (ssthresh) are the
+    sender's own variables. No packet carries them, so a capture can't show them.
+    A row is kept when a value changes. A value that lasts less than the time
+    between two samples is missed.
+    """
+
+    CA_STATES = ("Open", "Disorder", "CWR", "Recovery", "Loss")
+    # name -> index among the 32-bit fields that follow the first 8 bytes of
+    # struct tcp_info (linux/tcp.h). The kernel counts these windows in segments.
+    FIELDS = {"cwnd": 18, "ssthresh": 17, "unacked": 4, "sacked": 5, "lost": 6,
+              "retrans": 7, "srtt_us": 15, "rttvar_us": 16, "rto_us": 0}
+    INFINITE = 0x7FFFFFFF         # ssthresh before anything has set it
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.rows = []            # dicts: epoch, ca_state, and FIELDS
+        self.samples = 0
+        self._halt = threading.Event()
+
+    def watch(self, connection):
+        self.connection = connection
+        self.start()
+
+    def run(self):
+        last = None
+        while not self._halt.is_set():
+            raw = self.connection.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 104)
+            now = time.time()
+            self.samples += 1
+            words = struct.unpack("=24I", raw[8:104])
+            seen = {"ca_state": self.CA_STATES[raw[1]],
+                    **{name: words[i] for name, i in self.FIELDS.items()}}
+            if seen != last:
+                last = seen
+                self.rows.append({"epoch": now, **seen})
+            time.sleep(0.001)
+
+    def finish(self):
+        """Call this before the socket closes."""
+        self._halt.set()
+        self.join()
+
+    def text(self, zero):
+        names = ["ca_state", *self.FIELDS]
+        lines = ["ms," + ",".join(names)]
+        for row in self.rows:
+            values = ["" if n == "ssthresh" and row[n] >= self.INFINITE else str(row[n])
+                      for n in names]
+            lines.append(f"{(row['epoch'] - zero) * 1000:.3f}," + ",".join(values))
+        return "\n".join(lines) + "\n"
+
+
+def cubic_parameters():
+    """CUBIC's settings are the kernel's, not the namespace's, so only record them."""
+    folder = Path("/sys/module/tcp_cubic/parameters")
+    return {f.name: f.read_text().strip() for f in sorted(folder.glob("*"))}
+
+
 # --- Running a scenario -----------------------------------------------------
 
 
@@ -585,13 +658,17 @@ def read_to_end(connection):
     return bytes(data)
 
 
-def upload(data):
+def upload(data, info=None):
     """The default conversation: connect, send everything, close."""
 
     def send(client):
+        if info:
+            info.watch(client)
         client.sendall(data)
         client.shutdown(socket.SHUT_WR)
         read_to_end(client)
+        if info:
+            info.finish()
 
     def receive(connection):
         require(read_to_end(connection) == data, "the data did not arrive intact")
@@ -618,11 +695,14 @@ def upload_with_reply(data, reply=b"All data received.\n"):
 
 
 def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
-           sysctls=None, far_mtu=1500, states=False):
+           sysctls=None, far_mtu=1500, states=False, tcp_info=False):
     """Run one scenario, check its captures, and only then save them.
 
     With states=True, `ss` runs throughout. The check then gets two more
     arguments: the StateLog, and whatever the conversation returned.
+
+    With tcp_info=True, the conversation gets an InfoLog to watch the sending
+    socket with, and the check gets that log as one more argument.
     """
     enter_sandbox()
     no_fault = "--no-fault" in sys.argv
@@ -640,7 +720,8 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
             if log:
                 log.start()
                 time.sleep(0.1)
-            seen = conversation()
+            info = InfoLog() if tcp_info else None
+            seen = conversation(info) if info else conversation()
             if log:
                 log.finish()
         clock.stop()
@@ -649,7 +730,7 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
         frames = {end: read_capture(path) for end, path in raw.items()}
 
         show(frames["sender"])
-        extra = (log, seen) if log else ()
+        extra = (log, seen) if log else (info,) if info else ()
         if log:
             state_text = log.text(frames["sender"][0]["epoch"])
             print(f"\n{state_text}")
@@ -674,6 +755,9 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
                 str(folder / f"{name}-{end}.pcapng"))
         if log:
             (folder / f"{name}-states.txt").write_text(state_text)
+        if info:
+            (folder / f"{name}-tcpinfo.csv").write_text(
+                info.text(frames["sender"][0]["epoch"]))
         (folder / f"{name}.json").write_text(json.dumps({
             "scenario": name, "summary": summary,
             "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -684,6 +768,8 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
                       "largest_step_ms": round(clock.largest_step * 1000, 3)},
             "sysctls": applied, "faults": wire.faults, "check": result,
             **({"application": seen} if seen else {}),
+            **({"tcp_info_samples": info.samples, "tcp_cubic": cubic_parameters()}
+               if info else {}),
             "kernel_counters": moved,
             "frames": {end: len(f) for end, f in frames.items()},
         }, indent=2) + "\n")
@@ -719,6 +805,20 @@ def require_counters(counters, expected):
     for name, value in expected.items():
         require(counters.get(name, 0) == value,
                 f"{name} is {counters.get(name, 0)}, not {value}")
+
+
+def bursts(frames, quiet=60):
+    """Sizes of the groups of data segments that `quiet` ms or more of silence set apart.
+
+    On a long path that the window doesn't fill, each group is one round trip.
+    """
+    groups, last = [], None
+    for f in data_frames(frames):
+        if last is None or f["ms"] - last >= quiet:
+            groups.append([])
+        groups[-1].append(f)
+        last = f["ms"]
+    return groups
 
 
 def handshake_rtt(sender):

@@ -1,0 +1,349 @@
+{
+  "scenario": "timeout",
+  "summary": "The path is dead for 0.9 s from data segment 11 of 30 on, with Reno.",
+  "recorded_utc": "2026-12-24T18:21:02Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 100.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": -0.0,
+    "largest_step_ms": 0.013
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "reno",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0",
+    "net.ipv4.tcp_rmem": "4096\t1048576\t6291456",
+    "net.ipv4.tcp_wmem": "4096\t1048576\t6291456"
+  },
+  "faults": [
+    {
+      "epoch": 1798136459.6684904,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 14481,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 11,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.668541,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 15929,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 12,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.669405,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 17377,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 13,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.669416,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 18825,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 14,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6705036,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 20273,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 15,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6705124,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 21721,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 16,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.671916,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 23169,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 17,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6719246,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 24617,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 18,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6727257,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 26065,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 19,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6727338,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 27513,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 20,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6739361,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 28961,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 21,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.673943,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 30409,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 22,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6752977,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 31857,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 23,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6753044,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 33305,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 24,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6766071,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 34753,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 25,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.676615,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 36201,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 26,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.677546,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 37649,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 27,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6775522,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 39097,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 28,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6788118,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 40545,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 29,
+      "resend": false
+    },
+    {
+      "epoch": 1798136459.6788168,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 41993,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 30,
+      "resend": false
+    },
+    {
+      "epoch": 1798136460.123057,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 41993,
+      "payload": 1448,
+      "length": 1500,
+      "data_index": 0,
+      "resend": true
+    }
+  ],
+  "check": {
+    "lost": "20 data segments and the tail loss probe",
+    "last ACK before the silence": "frame 41",
+    "tail loss probe": "frame 44, 444.1 ms after the last segment",
+    "timeout resend": "frame 45, 639.8 ms after the probe",
+    "retransmission timeout before it fired (ms)": 612.0,
+    "retransmission timeout after it fired (ms)": 1224.0,
+    "cwnd before, after (segments)": [
+      20,
+      1
+    ],
+    "ssthresh after (segments)": 10,
+    "segments in each burst": [
+      10,
+      20,
+      1,
+      1,
+      2,
+      4,
+      8,
+      5
+    ],
+    "last data segment sent (ms)": 2308.5,
+    "handshake RTT (ms)": 201.169
+  },
+  "tcp_info_samples": 1916,
+  "tcp_cubic": {
+    "beta": "717",
+    "bic_scale": "41",
+    "fast_convergence": "1",
+    "hystart": "1",
+    "hystart_ack_delta_us": "2000",
+    "hystart_detect": "3",
+    "hystart_low_window": "16",
+    "initial_ssthresh": "0",
+    "tcp_friendliness": "1"
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 32,
+      "Tcp.OutSegs": 33,
+      "Tcp.RetransSegs": 21,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 30,
+      "TcpExt.TCPSlowStartRetrans": 19,
+      "TcpExt.TCPTimeouts": 1,
+      "TcpExt.TCPLossProbes": 1,
+      "TcpExt.TCPOrigDataSent": 30,
+      "TcpExt.TCPDelivered": 31,
+      "TcpExt.TcpTimeoutRehash": 1
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 33,
+      "Tcp.OutSegs": 32,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPOrigDataSent": 1,
+      "TcpExt.TCPDelivered": 1
+    }
+  },
+  "frames": {
+    "sender": 86,
+    "receiver": 65
+  }
+}

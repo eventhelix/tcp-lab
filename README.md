@@ -1,4 +1,4 @@
-# TCP lab: connections and network problems you can rerun
+# TCP lab: connections, network problems, and congestion control you can rerun
 
 "Is it the network?" This lab answers with packets. Each script stages one TCP
 connection between two real Linux TCP stacks, captures both ends, and checks that
@@ -30,6 +30,18 @@ What can go wrong once it is open:
 | [`pmtud_black_hole.py`](pmtud_black_hole.py) | The same path with the ICMP message blocked; full-size segments vanish | Network |
 | [`pmtud_probing.py`](pmtud_probing.py) | The same black hole, but the sender finds a smaller size by itself (`tcp_mtu_probing=1`) | Network |
 
+How the sender finds a safe speed, and what it does after a loss:
+
+| Script | What happens | What the window does |
+|---|---|---|
+| [`slow_start.py`](slow_start.py) | A clean path, nothing lost | Doubles every round trip until HyStart stops it |
+| [`reno_one_loss.py`](reno_one_loss.py) | One segment is lost, with Reno | Halves, then grows by one segment per round trip |
+| [`cubic_one_loss.py`](cubic_one_loss.py) | The same loss, with CUBIC | Falls to 70%, then follows a cubic curve |
+| [`timeout.py`](timeout.py) | Everything in flight is lost, with Reno | Falls to one segment, then doubles again |
+
+These four use a path with 100 ms of delay each way, and larger socket buffers than the
+Linux defaults, so that only the congestion window limits the sender.
+
 ## The captures
 
 Each folder in [`captures/`](captures/) holds these files:
@@ -42,6 +54,10 @@ Each folder in [`captures/`](captures/) holds these files:
 - `<name>-states.txt` (connection scenarios only): the TCP state of both hosts, as
   `ss` printed it every few milliseconds. A state such as TIME-WAIT is in the host,
   not in any packet, so the capture alone can't prove it.
+- `<name>-tcpinfo.csv` (congestion control scenarios only): the sender's own
+  `TCP_INFO`, read about once a millisecond. It holds the congestion window (`cwnd`), the
+  slow start threshold (`ssthresh`, empty until something sets it), and the smoothed
+  round-trip time. Windows are in segments. No packet carries these values.
 
 In the connection scenarios, the sender is the client and the receiver is the server.
 
@@ -54,8 +70,9 @@ sender ------ wire (Python) ------ router ------ receiver
 
 The sender, router, and receiver are Linux network namespaces that run the
 kernel's own TCP/IP. The wire is a small Python bridge. It delays every frame by
-20 ms each way, limits the rate to 10 Mbit/s, and drops or holds the one packet
-that the scenario names. It never creates or changes a packet.
+20 ms each way (100 ms in the congestion control scenarios), limits the rate to
+10 Mbit/s, and drops or holds the packets that the scenario names. It never creates
+or changes a packet.
 
 The traffic is staged. The packets show what this Linux kernel does under these
 settings; timings hold for this setup only. The two address ranges are reserved
@@ -78,7 +95,7 @@ were made on Ubuntu 24.04 under WSL 2; other systems are untested.
 |---|---|
 | *(none)* | Records, checks, and replaces the files in `captures/` |
 | `--dry-run` | Records and checks, but saves nothing |
-| `--no-fault` | Leaves the wire's fault out and saves nothing. The check should then fail. It has no effect where the cause isn't on the wire: `zero_window.py`, `pmtud.py`, and every connection scenario but `no_answer.py` |
+| `--no-fault` | Leaves the wire's fault out and saves nothing. The check should then fail. It has no effect where the cause isn't on the wire: `zero_window.py`, `pmtud.py`, `slow_start.py`, and every connection scenario but `no_answer.py` |
 
 A run that doesn't show its problem fails its check and saves nothing. Another
 kernel version may behave differently, and then a check can fail for a good
@@ -103,8 +120,8 @@ sudo systemctl stop systemd-timesyncd    # start it again afterward
 Keep a WSL window open from then until the recording ends. WSL shuts an idle
 distribution down, and the service comes back when the distribution restarts.
 
-The seven problem captures were recorded before this check existed. Their
-clocks don't jump, but their intervals could be a few percent off real time.
+The seven captures of network problems were recorded before this check existed.
+Their clocks don't jump, but their intervals could be a few percent off real time.
 
 ## License
 

@@ -1,0 +1,87 @@
+{
+  "scenario": "slow-start",
+  "summary": "1000 data segments on a clean path, with CUBIC.",
+  "recorded_utc": "2026-12-24T18:20:36Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 100.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": 1e-06,
+    "largest_step_ms": 0.004
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0",
+    "net.ipv4.tcp_rmem": "4096\t1048576\t6291456",
+    "net.ipv4.tcp_wmem": "4096\t1048576\t6291456"
+  },
+  "faults": [],
+  "check": {
+    "segments in the first five bursts": [
+      10,
+      20,
+      40,
+      80,
+      160
+    ],
+    "slow start ended by HyStart (ms)": 1520.2,
+    "ssthresh set by HyStart (segments)": 405,
+    "HyStart counters": {
+      "TCPHystartTrainDetect": 1,
+      "TCPHystartTrainCwnd": 405
+    },
+    "largest cwnd (segments)": 435,
+    "handshake RTT (ms)": 201.126,
+    "largest smoothed RTT (ms)": 500.27
+  },
+  "tcp_info_samples": 1760,
+  "tcp_cubic": {
+    "beta": "717",
+    "bic_scale": "41",
+    "fast_convergence": "1",
+    "hystart": "1",
+    "hystart_ack_delta_us": "2000",
+    "hystart_detect": "3",
+    "hystart_low_window": "16",
+    "initial_ssthresh": "0",
+    "tcp_friendliness": "1"
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 843,
+      "Tcp.OutSegs": 1003,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 782,
+      "TcpExt.TCPHPAcks": 59,
+      "TcpExt.TCPOrigDataSent": 1000,
+      "TcpExt.TCPHystartTrainDetect": 1,
+      "TcpExt.TCPHystartTrainCwnd": 405,
+      "TcpExt.TCPDelivered": 1001
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 1003,
+      "Tcp.OutSegs": 843,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPOrigDataSent": 1,
+      "TcpExt.TCPDelivered": 1
+    }
+  },
+  "frames": {
+    "sender": 1846,
+    "receiver": 1846
+  }
+}
