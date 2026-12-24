@@ -1,0 +1,226 @@
+{
+  "scenario": "no-answer",
+  "summary": "Every packet to the server is dropped silently.",
+  "recorded_utc": "2026-12-24T17:46:46Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": -0.000101,
+    "largest_step_ms": 0.439
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0",
+    "net.ipv4.tcp_syn_retries": "6",
+    "net.ipv4.tcp_syn_linear_timeouts": "4"
+  },
+  "faults": [
+    {
+      "epoch": 1798134272.2006176,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134273.2069786,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134274.2308905,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134275.2550566,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134276.2789428,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134277.302942,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134279.3189669,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134283.5429296,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134291.738934,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134307.86291,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    },
+    {
+      "epoch": 1798134340.1189673,
+      "action": "drop",
+      "extra_seconds": null,
+      "to_receiver": true,
+      "protocol": 6,
+      "seq": 0,
+      "payload": 0,
+      "length": 60,
+      "data_index": 0,
+      "resend": false
+    }
+  ],
+  "check": {
+    "SYNs sent": 11,
+    "sent at (s)": [
+      0.0,
+      1.01,
+      2.03,
+      3.05,
+      4.08,
+      5.1,
+      7.12,
+      11.34,
+      19.54,
+      35.66,
+      67.92
+    ],
+    "gaps (s)": [
+      1.01,
+      1.02,
+      1.02,
+      1.02,
+      1.02,
+      2.02,
+      4.22,
+      8.2,
+      16.12,
+      32.26
+    ],
+    "client was told": "ETIMEDOUT (Connection timed out)",
+    "client waited (s)": 133.46,
+    "last SYN to giving up (s)": 65.54,
+    "client states seen": [
+      "(no socket)",
+      "SYN-SENT",
+      "(no socket)"
+    ],
+    "server states seen": [
+      "(no socket)",
+      "LISTEN"
+    ]
+  },
+  "application": {
+    "error": "ETIMEDOUT (Connection timed out)",
+    "after_ms": 133458.4
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.AttemptFails": 1,
+      "Tcp.OutSegs": 1,
+      "Tcp.RetransSegs": 10,
+      "TcpExt.TCPLostRetransmit": 9,
+      "TcpExt.TCPTimeouts": 11,
+      "TcpExt.TCPAbortOnTimeout": 1,
+      "TcpExt.TCPSynRetrans": 10,
+      "TcpExt.TcpTimeoutRehash": 10
+    },
+    "receiver": {}
+  },
+  "frames": {
+    "sender": 11,
+    "receiver": 0
+  }
+}

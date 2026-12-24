@@ -1,0 +1,8 @@
+# `ss -tanoH`, run in both hosts every few milliseconds. A row is kept when
+# a state changes. Times are milliseconds from the capture's first packet.
+# Columns: time, host, then the line as ss printed it: state, receive queue,
+# send queue, local address, peer address, timer.
+     -97.9  sender    (no socket)
+     -96.7  receiver  (no socket)
+       0.7  sender    SYN-SENT 0      1      192.0.2.10:50000 198.51.100.20:9000 timer:(on,1sec,0)
+      41.5  sender    (no socket)

@@ -1,10 +1,24 @@
-# TCP lab: network problems you can rerun
+# TCP lab: connections and network problems you can rerun
 
 "Is it the network?" This lab answers with packets. Each script stages one TCP
-problem between two real Linux TCP stacks, captures both ends, and checks that
+connection between two real Linux TCP stacks, captures both ends, and checks that
 the capture shows what it claims.
 
 The captures are ready to open in Wireshark. You don't have to run anything.
+
+## The scenarios
+
+How a connection opens, closes, or fails to open:
+
+| Script | What happens | What the client's program is told |
+|---|---|---|
+| [`connection.py`](connection.py) | Handshake, request, response, and a close with a FIN from each end | Nothing went wrong |
+| [`half_close.py`](half_close.py) | The client sends its FIN and keeps receiving data | Nothing went wrong |
+| [`connection_refused.py`](connection_refused.py) | No program listens on the port, so the server's host answers the SYN with RST, ACK | `Connection refused` |
+| [`no_answer.py`](no_answer.py) | Every SYN is dropped silently; the client retries for over two minutes | `Connection timed out` |
+| [`connection_reset.py`](connection_reset.py) | The server aborts halfway through its response, with a RST and no FIN | `Connection reset by peer` |
+
+What can go wrong once it is open:
 
 | Script | What goes wrong | Where the fault is |
 |---|---|---|
@@ -18,13 +32,18 @@ The captures are ready to open in Wireshark. You don't have to run anything.
 
 ## The captures
 
-Each folder in [`captures/`](captures/) holds three files:
+Each folder in [`captures/`](captures/) holds these files:
 
 - `<name>-sender.pcapng` and `<name>-receiver.pcapng`: the same connection seen
   from each end. Both use one clock, so you can compare their times. A segment
   that is in the sender's file and not in the receiver's was lost on the way.
 - `<name>.json`: the kernel version, the TCP settings, the fault that was
   injected, the kernel's own TCP counters, and the result of the check.
+- `<name>-states.txt` (connection scenarios only): the TCP state of both hosts, as
+  `ss` printed it every few milliseconds. A state such as TIME-WAIT is in the host,
+  not in any packet, so the capture alone can't prove it.
+
+In the connection scenarios, the sender is the client and the receiver is the server.
 
 ## The network
 
@@ -59,11 +78,33 @@ were made on Ubuntu 24.04 under WSL 2; other systems are untested.
 |---|---|
 | *(none)* | Records, checks, and replaces the files in `captures/` |
 | `--dry-run` | Records and checks, but saves nothing |
-| `--no-fault` | Leaves the wire's fault out and saves nothing. The check should then fail. It has no effect on `zero_window.py` and `pmtud.py`, whose causes aren't on the wire |
+| `--no-fault` | Leaves the wire's fault out and saves nothing. The check should then fail. It has no effect where the cause isn't on the wire: `zero_window.py`, `pmtud.py`, and every connection scenario but `no_answer.py` |
 
 A run that doesn't show its problem fails its check and saves nothing. Another
 kernel version may behave differently, and then a check can fail for a good
 reason.
+
+## The clock
+
+The packets are stamped with the system clock. If time synchronization makes that
+clock jump or run fast, the capture shows intervals that never happened. So each
+script compares the clock with the raw hardware counter, and saves nothing if it
+jumps by 2 ms or is off by more than 0.2%.
+
+Under WSL 2, two time services can compete: WSL's own and Ubuntu's
+`systemd-timesyncd`. On the recording machine, the clock then ran up to 8% fast and
+jumped back about 1.4 seconds every half minute. Stopping Ubuntu's service cured it,
+after about a minute:
+
+```bash
+sudo systemctl stop systemd-timesyncd    # start it again afterward
+```
+
+Keep a WSL window open from then until the recording ends. WSL shuts an idle
+distribution down, and the service comes back when the distribution restarts.
+
+The seven problem captures were recorded before this check existed. Their
+clocks don't jump, but their intervals could be a few percent off real time.
 
 ## License
 

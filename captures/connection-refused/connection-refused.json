@@ -1,0 +1,62 @@
+{
+  "scenario": "connection-refused",
+  "summary": "A SYN to a port on which no program listens.",
+  "recorded_utc": "2026-12-24T17:40:49Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": 1e-06,
+    "largest_step_ms": 0.01
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [],
+  "check": {
+    "SYN to reset (ms)": 40.52,
+    "reset acknowledges": 1,
+    "reset window": 0,
+    "client was told": "ECONNREFUSED (Connection refused)",
+    "client waited (ms)": 40.7,
+    "client states seen": [
+      "(no socket)",
+      "SYN-SENT",
+      "(no socket)"
+    ]
+  },
+  "application": {
+    "error": "ECONNREFUSED (Connection refused)",
+    "after_ms": 40.7
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.AttemptFails": 1,
+      "Tcp.InSegs": 1,
+      "Tcp.OutSegs": 1
+    },
+    "receiver": {
+      "Tcp.InSegs": 1,
+      "Tcp.OutSegs": 1,
+      "Tcp.OutRsts": 1
+    }
+  },
+  "frames": {
+    "sender": 2,
+    "receiver": 2
+  }
+}

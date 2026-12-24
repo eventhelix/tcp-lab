@@ -1,0 +1,82 @@
+{
+  "scenario": "connection",
+  "summary": "One complete connection: handshake, request, response, close.",
+  "recorded_utc": "2026-12-24T17:45:34Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": -0.000218,
+    "largest_step_ms": 0.076
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [],
+  "check": {
+    "handshake": [
+      1,
+      2,
+      3
+    ],
+    "FINs": [
+      8,
+      9
+    ],
+    "packets from the first FIN to the end": 3,
+    "handshake RTT (ms)": 40.527,
+    "client states seen": [
+      "(no socket)",
+      "SYN-SENT",
+      "ESTAB",
+      "FIN-WAIT-1",
+      "TIME-WAIT",
+      "(no socket)"
+    ],
+    "server states seen": [
+      "(no socket)",
+      "SYN-RECV",
+      "ESTAB",
+      "LAST-ACK",
+      "(no socket)"
+    ],
+    "client in TIME-WAIT (s)": 61.7
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 4,
+      "Tcp.OutSegs": 6,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 1,
+      "TcpExt.TCPOrigDataSent": 2,
+      "TcpExt.TCPDelivered": 3
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 6,
+      "Tcp.OutSegs": 4,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPHPAcks": 1,
+      "TcpExt.TCPOrigDataSent": 2,
+      "TcpExt.TCPDelivered": 2
+    }
+  },
+  "frames": {
+    "sender": 10,
+    "receiver": 10
+  }
+}

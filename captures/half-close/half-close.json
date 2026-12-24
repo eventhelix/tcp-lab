@@ -1,0 +1,82 @@
+{
+  "scenario": "half-close",
+  "summary": "The client sends its FIN and keeps receiving data.",
+  "recorded_utc": "2026-12-24T17:45:34Z",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "path": {
+    "one_way_delay_ms": 20.0,
+    "rate_mbit_s": 10.0,
+    "router_egress_mtu": 1500
+  },
+  "clock": {
+    "rate_error": -0.000218,
+    "largest_step_ms": 0.956
+  },
+  "sysctls": {
+    "net.ipv4.tcp_congestion_control": "cubic",
+    "net.ipv4.tcp_sack": "1",
+    "net.ipv4.tcp_dsack": "1",
+    "net.ipv4.tcp_recovery": "1",
+    "net.ipv4.tcp_early_retrans": "3",
+    "net.ipv4.tcp_reordering": "3",
+    "net.ipv4.tcp_timestamps": "1",
+    "net.ipv4.tcp_window_scaling": "1",
+    "net.ipv4.tcp_mtu_probing": "0",
+    "net.ipv4.ip_no_pmtu_disc": "0"
+  },
+  "faults": [],
+  "check": {
+    "client FIN": "frame 6",
+    "its ACK": "frame 7",
+    "data after the client's FIN": [
+      8,
+      10
+    ],
+    "server FIN": "frame 12",
+    "half-closed (ms)": 241.1,
+    "client states seen": [
+      "(no socket)",
+      "SYN-SENT",
+      "ESTAB",
+      "FIN-WAIT-1",
+      "FIN-WAIT-2",
+      "TIME-WAIT",
+      "(no socket)"
+    ],
+    "server states seen": [
+      "(no socket)",
+      "SYN-RECV",
+      "ESTAB",
+      "CLOSE-WAIT",
+      "LAST-ACK",
+      "(no socket)"
+    ],
+    "client in TIME-WAIT (s)": 61.4
+  },
+  "kernel_counters": {
+    "sender": {
+      "Tcp.ActiveOpens": 1,
+      "Tcp.InSegs": 6,
+      "Tcp.OutSegs": 7,
+      "TcpExt.TW": 1,
+      "TcpExt.TCPPureAcks": 2,
+      "TcpExt.TCPRcvCoalesce": 1,
+      "TcpExt.TCPOrigDataSent": 2,
+      "TcpExt.TCPDelivered": 3
+    },
+    "receiver": {
+      "Tcp.PassiveOpens": 1,
+      "Tcp.InSegs": 7,
+      "Tcp.OutSegs": 6,
+      "TcpExt.DelayedACKs": 1,
+      "TcpExt.TCPPureAcks": 4,
+      "TcpExt.TCPOrigDataSent": 3,
+      "TcpExt.TCPDelivered": 3
+    }
+  },
+  "frames": {
+    "sender": 13,
+    "receiver": 13
+  }
+}

@@ -17,6 +17,7 @@ editcap). Runs without root: each script restarts itself in a user namespace.
 """
 
 import contextlib
+import errno
 import heapq
 import json
 import os
@@ -367,6 +368,47 @@ def read_capture(path):
     return frames
 
 
+# --- The clock --------------------------------------------------------------
+
+
+class ClockWatch(threading.Thread):
+    """Compares the clock that stamps the packets with the raw hardware counter.
+
+    Time synchronization can run the clock fast or slow, or make it jump, and the
+    capture then shows intervals that never happened.
+    """
+
+    MAX_STEP, MAX_RATE = 0.002, 0.002  # 2 ms at once; 2 ms per second
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.largest_step = 0.0
+        self._halt = threading.Event()
+        self._start = time.monotonic_ns(), self._offset()
+
+    @staticmethod
+    def _offset():
+        return time.time() - time.clock_gettime(time.CLOCK_MONOTONIC_RAW)
+
+    def run(self):
+        last = self._offset()
+        while not self._halt.wait(0.005):
+            now = self._offset()
+            self.largest_step = max(self.largest_step, abs(now - last))
+            last = now
+
+    def stop(self):
+        self._halt.set()
+        self.join()
+        seconds = (time.monotonic_ns() - self._start[0]) / 1e9
+        self.rate_error = (self._offset() - self._start[1]) / seconds
+
+    def verify(self):
+        require(self.largest_step < self.MAX_STEP and abs(self.rate_error) < self.MAX_RATE,
+                f"the system clock is not steady: {self.rate_error:+.2%} fast on average, "
+                f"largest jump {self.largest_step * 1000:.1f} ms. See README, \"The clock\"")
+
+
 # --- Kernel counters --------------------------------------------------------
 
 
@@ -386,6 +428,72 @@ def counters(ns):
 
 def changed(before, after):
     return {k: v - before.get(k, 0) for k, v in after.items() if v != before.get(k, 0)}
+
+
+# --- Connection states -------------------------------------------------------
+
+
+class StateLog(threading.Thread):
+    """Runs `ss` in both hosts over and over, and keeps a row when a state changes.
+
+    A state is in the host, not in any packet, so a capture can only suggest it.
+    A state shorter than the few milliseconds between two samples is missed.
+    """
+
+    END = "(no socket)"
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.rows = []            # epoch, end, state, the line that ss printed
+        self.gone = {"sender": False, "receiver": False}
+        self._halt = threading.Event()
+
+    def run(self):
+        last = {}
+        while not self._halt.is_set():
+            for end in ("sender", "receiver"):
+                with inside(end):
+                    out = subprocess.check_output(["ss", "-tanoH"], text=True)
+                now = time.time()
+                lines = [line.rstrip() for line in out.splitlines()] or [self.END]
+                # Compare state and addresses, not the queues and timers.
+                seen = [(v[0], v[3], v[4]) if len(v := line.split()) > 4 else line
+                        for line in lines]
+                self.gone[end] = all(line == self.END or line.startswith("LISTEN")
+                                     for line in lines)
+                if seen != last.get(end):
+                    last[end] = seen
+                    self.rows += [(now, end, line if line == self.END else line.split()[0],
+                                   line) for line in lines]
+            time.sleep(0.001)
+
+    def finish(self, patience=90):
+        """Wait for both ends to forget the connection, TIME-WAIT included."""
+        deadline = time.monotonic() + patience
+        while not all(self.gone.values()):
+            require(time.monotonic() < deadline, "a socket outlived the scenario")
+            time.sleep(0.01)
+        self._halt.set()
+        self.join()
+
+    def visited(self, end):
+        """The states one end passed through, in order, without the listener's."""
+        states = [row[2] for row in self.rows if row[1] == end and row[2] != "LISTEN"]
+        return [s for i, s in enumerate(states) if i == 0 or s != states[i - 1]]
+
+    def seconds_in(self, end, state):
+        """From the first sample that shows a state to the first that doesn't."""
+        rows = [row for row in self.rows if row[1] == end]
+        first = next(row[0] for row in rows if row[2] == state)
+        return next(row[0] for row in rows if row[0] > first and row[2] != state) - first
+
+    def text(self, zero):
+        head = ("# `ss -tanoH`, run in both hosts every few milliseconds. A row is kept when\n"
+                "# a state changes. Times are milliseconds from the capture's first packet.\n"
+                "# Columns: time, host, then the line as ss printed it: state, receive queue,\n"
+                "# send queue, local address, peer address, timer.\n")
+        return head + "".join(f"{(at - zero) * 1000:>10.1f}  {end:<8}  {line}\n"
+                              for at, end, _, line in self.rows)
 
 
 # --- Running a scenario -----------------------------------------------------
@@ -433,6 +541,31 @@ def converse(client_side, server_side, *, rcvbuf=None):
         raise CheckFailed("the receiving application never finished")
     if failures:
         raise failures[0]
+
+
+def attempt(*, listening):
+    """Try to open one connection that must fail. Returns what the client was told."""
+    with contextlib.ExitStack() as cleanup:
+        if listening:
+            with inside("receiver"):
+                listener = cleanup.enter_context(socket.socket())
+            listener.bind((RECEIVER, RECEIVER_PORT))
+            listener.listen()
+        with inside("sender"):
+            client = cleanup.enter_context(socket.socket())
+        client.bind((SENDER, SENDER_PORT))
+        started = time.monotonic()
+        try:
+            client.connect((RECEIVER, RECEIVER_PORT))
+        except OSError as e:
+            return told(e, started)
+    raise CheckFailed("the connection opened")
+
+
+def told(error, started):
+    """An error as an application sees it, and how long the call took to return it."""
+    return {"error": f"{errno.errorcode[error.errno]} ({os.strerror(error.errno)})",
+            "after_ms": round((time.monotonic() - started) * 1000, 1)}
 
 
 def read_exactly(connection, size):
@@ -485,8 +618,12 @@ def upload_with_reply(data, reply=b"All data received.\n"):
 
 
 def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
-           sysctls=None, far_mtu=1500):
-    """Run one scenario, check its captures, and only then save them."""
+           sysctls=None, far_mtu=1500, states=False):
+    """Run one scenario, check its captures, and only then save them.
+
+    With states=True, `ss` runs throughout. The check then gets two more
+    arguments: the StateLog, and whatever the conversation returned.
+    """
     enter_sandbox()
     no_fault = "--no-fault" in sys.argv
     applied = build_network({**SYSCTLS, **(sysctls or {})}, far_mtu)
@@ -496,17 +633,31 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
 
     with tempfile.TemporaryDirectory() as tmp:
         raw = {end: Path(tmp) / f"{end}.pcap" for end in ("sender", "receiver")}
+        clock = ClockWatch()
+        clock.start()
         with capture("sender", raw["sender"]), capture("receiver", raw["receiver"]):
-            conversation()
+            log = StateLog() if states else None
+            if log:
+                log.start()
+                time.sleep(0.1)
+            seen = conversation()
+            if log:
+                log.finish()
+        clock.stop()
         wire.stop()
         moved = {ns: changed(before[ns], counters(ns)) for ns in before}
         frames = {end: read_capture(path) for end, path in raw.items()}
 
         show(frames["sender"])
-        result = check(frames["sender"], frames["receiver"], wire.faults, moved)
+        extra = (log, seen) if log else ()
+        if log:
+            state_text = log.text(frames["sender"][0]["epoch"])
+            print(f"\n{state_text}")
+        result = check(frames["sender"], frames["receiver"], wire.faults, moved, *extra)
         print("\nCHECK PASSED")
         for key, value in result.items():
             print(f"  {key}: {value}")
+        clock.verify()
         if no_fault or "--dry-run" in sys.argv:
             print("Nothing saved.")
             return
@@ -521,13 +672,18 @@ def record(name, summary, *, conversation, fault, check, delay=0.020, rate=10e6,
                        f"Linux {platform.release()}.")
             run("editcap", "-F", "pcapng", "--capture-comment", comment, str(path),
                 str(folder / f"{name}-{end}.pcapng"))
+        if log:
+            (folder / f"{name}-states.txt").write_text(state_text)
         (folder / f"{name}.json").write_text(json.dumps({
             "scenario": name, "summary": summary,
             "recorded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "kernel": platform.release(), "python": platform.python_version(),
             "path": {"one_way_delay_ms": delay * 1000, "rate_mbit_s": rate / 1e6,
                      "router_egress_mtu": far_mtu},
+            "clock": {"rate_error": round(clock.rate_error, 6),
+                      "largest_step_ms": round(clock.largest_step * 1000, 3)},
             "sysctls": applied, "faults": wire.faults, "check": result,
+            **({"application": seen} if seen else {}),
             "kernel_counters": moved,
             "frames": {end: len(f) for end, f in frames.items()},
         }, indent=2) + "\n")

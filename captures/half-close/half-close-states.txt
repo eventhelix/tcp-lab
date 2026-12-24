@@ -1,0 +1,23 @@
+# `ss -tanoH`, run in both hosts every few milliseconds. A row is kept when
+# a state changes. Times are milliseconds from the capture's first packet.
+# Columns: time, host, then the line as ss printed it: state, receive queue,
+# send queue, local address, peer address, timer.
+     -97.3  sender    (no socket)
+     -96.1  receiver  (no socket)
+       1.4  sender    SYN-SENT 0      1      192.0.2.10:50000 198.51.100.20:9000 timer:(on,1sec,0)
+       2.5  receiver  LISTEN 0      128    198.51.100.20:9000 0.0.0.0:*
+      21.7  receiver  LISTEN   0      128    198.51.100.20:9000    0.0.0.0:*
+      21.7  receiver  SYN-RECV 0      0      198.51.100.20:9000 192.0.2.10:50000 timer:(on,1sec,0)
+      43.1  sender    ESTAB 0      54     192.0.2.10:50000 198.51.100.20:9000 timer:(on,240ms,0)
+      63.3  receiver  LISTEN 0      128    198.51.100.20:9000    0.0.0.0:*
+      63.3  receiver  ESTAB  0      0      198.51.100.20:9000 192.0.2.10:50000
+     143.8  sender    FIN-WAIT-1 0      1      192.0.2.10:50000 198.51.100.20:9000 timer:(on,240ms,0)
+     164.7  receiver  LISTEN     0      128    198.51.100.20:9000    0.0.0.0:*
+     164.7  receiver  CLOSE-WAIT 0      0      198.51.100.20:9000 192.0.2.10:50000
+     229.1  sender    FIN-WAIT-2 0      0      192.0.2.10:50000 198.51.100.20:9000
+     364.1  receiver  LISTEN   0      128    198.51.100.20:9000    0.0.0.0:*
+     364.1  receiver  LAST-ACK 0      21     198.51.100.20:9000 192.0.2.10:50000 timer:(on,080ms,0)
+     382.6  sender    TIME-WAIT 0      0      192.0.2.10:50000 198.51.100.20:9000 timer:(timewait,1min,0)
+     383.7  receiver  LAST-ACK 0      21     198.51.100.20:9000 192.0.2.10:50000 timer:(on,060ms,0)
+     403.7  receiver  (no socket)
+   61788.7  sender    (no socket)
